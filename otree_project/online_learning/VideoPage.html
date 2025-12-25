@@ -1,0 +1,125 @@
+{{ block title }}授業動画{{ endblock }}
+
+{{ block content }}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="card-title mb-0">授業動画を視聴してください</h4>
+            {{ if show_pdf_button }}
+                <a href="{{ static pdf_url }}" 
+                   class="btn btn-primary" 
+                   download="授業資料.pdf">
+                    📄 授業資料をダウンロード
+                </a>
+            {{ endif }}
+        </div>
+        
+        <p>動画を1倍速で最初から最後まで視聴してから、次のページへ進んでください。</p>
+        <p>※一時停止はできますが、巻き戻しや早送りはできません。</p>
+        <p id="video-status" class="text-muted">動画を再生してください...</p>
+        
+        <div class="text-center my-4">
+            <video id="lesson-video" width="100%" style="max-width: 800px;" controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture>
+                <source src="{{ static video_url }}" type="video/mp4">
+                お使いのブラウザは動画タグをサポートしていません。
+            </video>
+        </div>
+    </div>
+</div>
+
+
+
+{{ formfields }}
+
+<div id="next-button-container">
+    {{ next_button }}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var video = document.getElementById('lesson-video');
+        var nextButton = document.querySelector('.otree-btn-next');
+        var statusText = document.getElementById('video-status');
+        var hasReachedEnd = false;
+        var maxWatchedTime = 0;
+        var isCorrectingSeek = false;
+        
+        // 初期状態：次へボタンを無効化
+        if (nextButton) {
+            nextButton.disabled = true;
+            nextButton.style.opacity = '0.5';
+            nextButton.style.cursor = 'not-allowed';
+        }
+        
+        // 再生速度を1倍速に固定
+        video.playbackRate = 1.0;
+        
+        // 再生速度の変更を防ぐ
+        video.addEventListener('ratechange', function() {
+            if (video.playbackRate !== 1.0) {
+                video.playbackRate = 1.0;
+            }
+        });
+        
+        // 動画の進行状況を監視
+        video.addEventListener('timeupdate', function() {
+            if (video.currentTime > maxWatchedTime) {
+                maxWatchedTime = video.currentTime;
+            }
+            
+            var progress = (video.currentTime / video.duration) * 100;
+            
+            if (!hasReachedEnd && progress > 0) {
+                statusText.textContent = '視聴中... (' + Math.floor(progress) + '%)';
+                statusText.className = 'text-info';
+            }
+        });
+        
+        // シーク操作を完全に制御
+        video.addEventListener('seeking', function() {
+            if (isCorrectingSeek) {
+                return;
+            }
+            
+            // 前方へのシーク（早送り）を防ぐ
+            if (video.currentTime > maxWatchedTime && !hasReachedEnd) {
+                isCorrectingSeek = true;
+                video.currentTime = maxWatchedTime;
+                statusText.textContent = '早送りはできません';
+                statusText.className = 'text-warning';
+                
+                setTimeout(function() {
+                    isCorrectingSeek = false;
+                }, 500);
+            }
+            // 後方へのシーク（巻き戻し）も防ぐ
+            else if (video.currentTime < maxWatchedTime - 0.5 && !hasReachedEnd) {
+                isCorrectingSeek = true;
+                video.currentTime = maxWatchedTime;
+                statusText.textContent = '巻き戻しはできません';
+                statusText.className = 'text-warning';
+                
+                setTimeout(function() {
+                    isCorrectingSeek = false;
+                }, 500);
+            }
+        });
+        
+        // 動画が最後まで到達したかを検出
+        video.addEventListener('ended', function() {
+            hasReachedEnd = true;
+            statusText.textContent = '視聴完了！次のページへ進めます。';
+            statusText.className = 'text-success';
+            
+            // 次へボタンを有効化
+            if (nextButton) {
+                nextButton.disabled = false;
+                nextButton.style.opacity = '1';
+                nextButton.style.cursor = 'pointer';
+            }
+        });
+    });
+</script>
+
+{{ endblock }}

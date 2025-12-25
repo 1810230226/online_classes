@@ -1,0 +1,39 @@
+{{ block title }}授業アンケート{{ endblock }}
+
+{{ block content }}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h4 class="card-title">授業アンケート</h4>
+        <p class="text-muted">授業についてのアンケートにご協力ください。</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="mb-4">
+            {{ formfield 'survey_materials_visibility' }}
+        </div>
+        
+        <div class="mb-4">
+            {{ formfield 'survey_understanding' }}
+        </div>
+        
+        <div class="mb-4">
+            {{ formfield 'survey_quality' }}
+        </div>
+        
+        <div class="mb-4">
+            {{ formfield 'survey_ai_usage' }}
+        </div>
+        
+        <div class="mb-4">
+            <p class="text-muted small">授業に関するご意見・ご感想をお聞かせください（任意）</p>
+            {{ formfield 'survey_free_comment' }}
+        </div>
+    </div>
+</div>
+
+{{ next_button }}
+
+{{ endblock }}

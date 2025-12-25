@@ -1,0 +1,36 @@
+{{ block title }}実験説明{{ endblock }}
+
+{{ block content }}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h4 class="card-title">実験の流れ</h4>
+        <div style="white-space: pre-line; line-height: 1.8;">
+            {{ instruction_text }}
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h4 class="card-title">参加者情報</h4>
+        <p class="text-muted">以下の質問にお答えください。</p>
+        
+        <div class="mb-4">
+            <label class="form-label fw-bold">現在の学歴を選択してください</label>
+            {{ formfield 'education_level' }}
+        </div>
+        
+        <div class="mb-4">
+            <label class="form-label fw-bold">最終学歴の偏差値を入力してください（30〜80）</label>
+            {{ formfield 'school_deviation_value' }}
+            <small class="form-text text-muted">
+                ※わからない場合は、おおよその値を入力してください
+            </small>
+        </div>
+    </div>
+</div>
+
+{{ next_button }}
+
+{{ endblock }}

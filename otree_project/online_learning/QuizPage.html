@@ -1,0 +1,36 @@
+{{ block title }}小テスト{{ endblock }}
+
+{{ block content }}
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title">動画の内容に関する小テスト</h4>
+        <p>以下の問題に回答してください。各問題について、最も適切な選択肢を1つ選んでください。</p>
+        
+        {{ for question in questions }}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-subtitle mb-3">問題{{ question.number }}</h5>
+                <p class="mb-3"><strong>{{ question.question }}</strong></p>
+                
+                {{ for choice_num, choice_text in question.choices }}
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" 
+                           name="{{ question.field }}" 
+                           id="{{ question.field }}_{{ choice_num }}" 
+                           value="{{ choice_num }}"
+                           required>
+                    <label class="form-check-label" for="{{ question.field }}_{{ choice_num }}">
+                        {{ choice_num }}. {{ choice_text }}
+                    </label>
+                </div>
+                {{ endfor }}
+            </div>
+        </div>
+        {{ endfor }}
+    </div>
+</div>
+
+{{ next_button }}
+
+{{ endblock }}
